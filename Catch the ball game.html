@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Ball Game</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #1e293b;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 400px;
+      height: 600px;
+      background: #0f172a;
+      overflow: hidden;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+    }
+
+    #paddle {
+      position: absolute;
+      bottom: 10px;
+      left: 170px;
+      width: 80px;
+      height: 15px;
+      background: #38bdf8;
+      border-radius: 8px;
+    }
+
+    #ball {
+      position: absolute;
+      top: 0;
+      left: 200px;
+      width: 20px;
+      height: 20px;
+      background: #facc15;
+      border-radius: 50%;
+    }
+
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      display: none;
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+  <div id="gameArea">
+    <div id="paddle"></div>
+    <div id="ball"></div>
+    <div id="score">Score: 0</div>
+    <div id="gameOver">Game Over! Press R to Restart</div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById("gameArea");
+    const paddle = document.getElementById("paddle");
+    const ball = document.getElementById("ball");
+    const scoreDisplay = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    let paddleX = 170;
+    let ballX = 200;
+    let ballY = 0;
+    let score = 0;
+    let speed = 3;
+    let isGameOver = false;
+
+    // Move paddle
+    document.addEventListener("keydown", (e) => {
+      if (isGameOver && e.key.toLowerCase() === "r") {
+        restartGame();
+      }
+      if (e.key === "ArrowLeft" && paddleX > 0) {
+        paddleX -= 30;
+      } else if (e.key === "ArrowRight" && paddleX < 320) {
+        paddleX += 30;
+      }
+      paddle.style.left = paddleX + "px";
+    });
+
+    function gameLoop() {
+      if (isGameOver) return;
+
+      // Move ball
+      ballY += speed;
+      ball.style.top = ballY + "px";
+      ball.style.left = ballX + "px";
+
+      // Check collision with paddle
+      if (
+        ballY + 20 >= 585 &&
+        ballX + 20 >= paddleX &&
+        ballX <= paddleX + 80
+      ) {
+        score++;
+        scoreDisplay.textContent = "Score: " + score;
+        resetBall();
+        speed += 0.3; // Increase difficulty
+      }
+
+      // Check if ball falls out
+      if (ballY > 600) {
+        gameOver();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function resetBall() {
+      ballY = 0;
+      ballX = Math.floor(Math.random() * 380);
+    }
+
+    function gameOver() {
+      isGameOver = true;
+      gameOverText.style.display = "block";
+    }
+
+    function restartGame() {
+      score = 0;
+      speed = 3;
+      ballY = 0;
+      paddleX = 170;
+      paddle.style.left = paddleX + "px";
+      scoreDisplay.textContent = "Score: 0";
+      gameOverText.style.display = "none";
+      isGameOver = false;
+      gameLoop();
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
